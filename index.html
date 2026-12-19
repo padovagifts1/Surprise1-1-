@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى غيداء — 2027 وبطلة الامتحانات</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --primary: #8b72be;
+      --primary-dark: #6d53a5;
+      --lavender: #e9e2f5;
+      --gold: #d4af37;
+      --text: #2b2733;
+      --muted: #6c6678;
+      --border: #efe9de;
+      --shadow: 0 10px 28px rgba(139, 114, 190, 0.11);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wax-seal {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 14px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #e7c966, var(--gold));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      box-shadow: 0 10px 24px rgba(212, 175, 55, 0.35);
+    }
+
+    .shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* 3D Flip Cards */
+    .flip-card {
+      height: 138px;
+      perspective: 900px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 1.15rem;
+      padding: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1.5px solid var(--border);
+    }
+    .flip-front {
+      background: linear-gradient(145deg, #f7f3fd, #ffffff);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .flip-back {
+      background: var(--primary);
+      color: #ffffff;
+      transform: rotateY(180deg);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      font-weight: 700;
+    }
+
+    /* Scratch Card */
+    .scratch-wrap {
+      position: relative;
+      height: 116px;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      border: 2px dashed var(--gold);
+      display: grid;
+      place-items: center;
+      background: #fffdf7;
+      padding: 0.9rem;
+      text-align: center;
+    }
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* Accordion */
+    .acc-body { display: none; }
+    .acc-item.open .acc-body { display: block; }
+    .acc-item.open .acc-icon { transform: rotate(45deg); }
+    .acc-icon { transition: transform 0.25s ease; display: inline-block; }
+
+    /* Weather Pill */
+    .w-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(139, 114, 190, 0.3);
+    }
+
+    /* Blooming Buds */
+    .bud.bloomed {
+      background: var(--gold);
+      color: #ffffff;
+      border-color: var(--gold);
+    }
+
+    /* Real Rotating Spin Wheel */
+    .wheel-stage {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid var(--gold);
+      filter: drop-shadow(0 4px 8px rgba(43, 39, 51, 0.22));
+      z-index: 5;
+    }
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 12px 28px rgba(109, 83, 165, 0.22);
+      transition: transform 4.2s cubic-bezier(0.16, 0.88, 0.22, 1);
+      will-change: transform;
+    }
+  </style>
+</head>
+<body class="px-3.5 py-5 sm:py-8 pb-24">
+  <!-- Interactive Background Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- 1) Wax-Sealed Envelope Password Lock Screen -->
+  <section id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: radial-gradient(circle at top, #f3eefc 0%, #faf7f2 72%);">
+    <div id="envelopeBox" class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-7 text-center border border-[#efe9de]" style="box-shadow: 0 24px 60px rgba(43, 39, 51, 0.14);">
+      <div class="wax-seal">✦</div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-[#6d53a5] mb-1">ظرف خاص لغيداء</h2>
+      <p class="text-xs sm:text-sm text-[#6c6678] mb-4">هدية 2027 وتشجيع الامتحانات — التلميح: السنة الجديدة</p>
+      <input
+        id="passInput"
+        type="password"
+        placeholder="اكتبي كلمة السر (2027)"
+        class="w-full rounded-2xl border-2 border-[#e3daf4] bg-[#fcfbfe] px-4 py-3 text-center text-base font-bold text-[#2b2733] outline-none focus:border-[#8b72be] mb-2"
+      />
+      <div id="errorMsg" class="text-xs font-bold text-rose-600 min-h-[18px] mb-2"></div>
+      <button
+        type="button"
+        onclick="unlock()"
+        class="w-full rounded-2xl bg-[#8b72be] hover:bg-[#6d53a5] text-white font-extrabold py-3 transition active:scale-[0.99]"
+      >
+        فتح الظرف
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Interactive Gift App -->
+  <main id="app" class="relative z-10 w-full max-w-3xl mx-auto hidden flex-col gap-3.5">
+    <!-- 2) Hero & Live Countdown to 2027 -->
+    <header class="bg-white/95 rounded-3xl p-5 sm:p-6 text-center border border-[#efe9de]" style="box-shadow: var(--shadow);">
+      <span class="inline-block rounded-full bg-[#e9e2f5] text-[#6d53a5] text-xs font-extrabold px-3.5 py-1 mb-2.5">
+        كل عام وأنتِ بخير • 2027
+      </span>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-[#6d53a5] mb-1.5">إلى غيداء — سنة جديدة ومليانة إنجاز 🤍</h1>
+      <p class="text-sm text-[#6c6678] leading-relaxed max-w-lg mx-auto">
+        الامتحانات بتعدي، وثباتك هو اللي بيفضل. مساحة صغيرة تفصلي فيها وترجعي أهدى.
+      </p>
+
+      <div class="grid grid-cols-4 gap-2 mt-4">
+        <div class="bg-[#faf7f2] border border-[#efe9de] rounded-2xl p-2.5">
+          <div id="cdDays" class="text-lg sm:text-xl font-extrabold text-[#8b72be]">00</div>
+          <div class="text-[11px] text-[#6c6678] font-semibold">يوم</div>
+        </div>
+        <div class="bg-[#faf7f2] border border-[#efe9de] rounded-2xl p-2.5">
+          <div id="cdHours" class="text-lg sm:text-xl font-extrabold text-[#8b72be]">00</div>
+          <div class="text-[11px] text-[#6c6678] font-semibold">ساعة</div>
+        </div>
+        <div class="bg-[#faf7f2] border border-[#efe9de] rounded-2xl p-2.5">
+          <div id="cdMins" class="text-lg sm:text-xl font-extrabold text-[#8b72be]">00</div>
+          <div class="text-[11px] text-[#6c6678] font-semibold">دقيقة</div>
+        </div>
+        <div class="bg-[#faf7f2] border border-[#efe9de] rounded-2xl p-2.5">
+          <div id="cdSecs" class="text-lg sm:text-xl font-extrabold text-[#8b72be]">00</div>
+          <div class="text-[11px] text-[#6c6678] font-semibold">ثانية</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3) 6 Secret 'Open When' Envelopes -->
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+      <h2 class="text-base font-extrabold text-[#6d53a5] mb-3">💌 أظرف سرية (اضغطي لفتح كل ظرف)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <button type="button" onclick="openModal('لما تحسي إن الوقت ضيق', 'الوقت مش عدوّك؛ ابدئي بنقطة واحدة واضحة، وخلي الكمال لبعدين.')" class="text-right rounded-2xl border border-[#e6def5] bg-[#fcfafe] hover:bg-[#e9e2f5] hover:border-[#8b72be] p-3.5 transition active:scale-[0.99]">
+          <div class="text-lg">✉️</div>
+          <div class="font-extrabold text-[#6d53a5] text-sm mt-0.5">لما تحسي إن الوقت ضيق</div>
+          <div class="text-xs text-[#6c6678]">رسالة هدوء</div>
+        </button>
+        <button type="button" onclick="openModal('ليلة الامتحان', 'اللي اتذاكر خلاص جواكِ؛ رتّبي ورقتك، ونامي بقلب مطمّن.')" class="text-right rounded-2xl border border-[#e6def5] bg-[#fcfafe] hover:bg-[#e9e2f5] hover:border-[#8b72be] p-3.5 transition active:scale-[0.99]">
+          <div class="text-lg">🌙</div>
+          <div class="font-extrabold text-[#6d53a5] text-sm mt-0.5">ليلة الامتحان</div>
+          <div class="text-xs text-[#6c6678]">تطمين</div>
+        </button>
+        <button type="button" onclick="openModal('تهنئة 2027', '2027 بداية خفيفة على قلبك، مليانة أخبار تفرحك وخطوات ثابتة.')" class="text-right rounded-2xl border border-[#e6def5] bg-[#fcfafe] hover:bg-[#e9e2f5] hover:border-[#8b72be] p-3.5 transition active:scale-[0.99]">
+          <div class="text-lg">✨</div>
+          <div class="font-extrabold text-[#6d53a5] text-sm mt-0.5">تهنئة 2027</div>
+          <div class="text-xs text-[#6c6678]">بداية جديدة</div>
+        </button>
+        <button type="button" onclick="openModal('بعد آخر ورقة', 'أول ما تسلّمي الورقة، افصلي تماماً؛ يكفي إنك وقفتي للآخر.')" class="text-right rounded-2xl border border-[#e6def5] bg-[#fcfafe] hover:bg-[#e9e2f5] hover:border-[#8b72be] p-3.5 transition active:scale-[0.99]">
+          <div class="text-lg">🏆</div>
+          <div class="font-extrabold text-[#6d53a5] text-sm mt-0.5">بعد آخر ورقة</div>
+          <div class="text-xs text-[#6c6678]">احتفال</div>
+        </button>
+        <button type="button" onclick="openModal('لو فقدتي الشغف', 'لو الشغف هدي شوية، خدي بريك قصير وارجعي بسطر واحد بس.')" class="text-right rounded-2xl border border-[#e6def5] bg-[#fcfafe] hover:bg-[#e9e2f5] hover:border-[#8b72be] p-3.5 transition active:scale-[0.99]">
+          <div class="text-lg">🌿</div>
+          <div class="font-extrabold text-[#6d53a5] text-sm mt-0.5">لو فقدتي الشغف</div>
+          <div class="text-xs text-[#6c6678]">دفعة</div>
+        </button>
+        <button type="button" onclick="openModal('مفاجأة أخوكِ', 'فخور بيكي يا غيداء؛ تعبك ظاهر، ووجودك دايماً سند.')" class="text-right rounded-2xl border border-[#e6def5] bg-[#fcfafe] hover:bg-[#e9e2f5] hover:border-[#8b72be] p-3.5 transition active:scale-[0.99]">
+          <div class="text-lg">🤍</div>
+          <div class="font-extrabold text-[#6d53a5] text-sm mt-0.5">مفاجأة أخوكِ</div>
+          <div class="text-xs text-[#6c6678]">دعم دائم</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4) 3D Flip Encouragement Cards -->
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+      <h2 class="text-base font-extrabold text-[#6d53a5] mb-3">🃏 كروت بتتقلب بالضغط</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">اقلبي الكارت 1 ✦</div>
+            <div class="flip-face flip-back">أهدى نفسك؛ عقلك أوعى من توتر اللحظة.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">اقلبي الكارت 2 ✦</div>
+            <div class="flip-face flip-back">2027 جاية بأبواب تتفتح بهدوء وفي وقتها.</div>
+          </div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">اقلبي الكارت 3 ✦</div>
+            <div class="flip-face flip-back">البريك مش هروب؛ ده شحن بطارية.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5) Interactive Gold Scratch Card -->
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <h2 class="text-base font-extrabold text-[#6d53a5]">🪙 بطاقة خربشة ذهبية</h2>
+        <button type="button" onclick="resetScratch()" class="rounded-xl bg-[#e9e2f5] text-[#6d53a5] text-xs font-extrabold px-3 py-1.5 hover:bg-[#dcd1f0] transition">
+          إعادة الخربشة
+        </button>
+      </div>
+      <div class="scratch-wrap">
+        <div class="font-extrabold text-[#6d53a5] text-sm sm:text-base">
+          🌟 «اللهم لغيداء صفاء ذهن، وراحة بال، وفرحة تليق بتعبها»
+        </div>
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 6) Real Rotating Spin Wheel & 7) Blooming Wish Garden -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de] flex flex-col items-center justify-between gap-3" style="box-shadow: var(--shadow);">
+        <h2 class="text-base font-extrabold text-[#6d53a5] self-start">🎡 عجلة التشجيع الدوارة</h2>
+        <div class="wheel-stage" aria-label="عجلة التشجيع الدوارة">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="320" height="320"></canvas>
+        </div>
+        <div id="wheelResult" class="w-full rounded-2xl border border-[#e6def5] bg-[#fcfafe] p-3 text-center text-sm font-bold text-[#6d53a5] min-h-[52px] flex items-center justify-center">
+          اضغطي للفّ العجلة واكتشفي رسالتك
+        </div>
+        <button type="button" id="spinBtn" onclick="spinWheel()" class="w-full rounded-2xl bg-[#8b72be] hover:bg-[#6d53a5] text-white font-extrabold py-2.5 text-sm transition active:scale-[0.99]">
+          لفي العجلة
+        </button>
+      </div>
+
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+        <h2 class="text-base font-extrabold text-[#6d53a5] mb-3">🌸 حديقة أمنيات 2027</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="bloom(this, 'تقدير يليق بتعبك وراحة بال.')" class="bud rounded-full border border-[#dfd6f0] bg-[#faf7fe] text-[#6d53a5] text-xs font-extrabold px-4 py-2 transition">أمنية 1</button>
+          <button type="button" onclick="bloom(this, 'خروجة هادية بعد آخر امتحان.')" class="bud rounded-full border border-[#dfd6f0] bg-[#faf7fe] text-[#6d53a5] text-xs font-extrabold px-4 py-2 transition">أمنية 2</button>
+          <button type="button" onclick="bloom(this, 'أخبار حلوة تيجي ورا بعض.')" class="bud rounded-full border border-[#dfd6f0] bg-[#faf7fe] text-[#6d53a5] text-xs font-extrabold px-4 py-2 transition">أمنية 3</button>
+          <button type="button" onclick="bloom(this, 'ثقة أهدى وأثبت في نفسك.')" class="bud rounded-full border border-[#dfd6f0] bg-[#faf7fe] text-[#6d53a5] text-xs font-extrabold px-4 py-2 transition">أمنية 4</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8) Pomodoro 25:00 Timer & 9) Mood Selector -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+        <h2 class="text-base font-extrabold text-[#6d53a5] mb-1">⏳ مؤقت تركيز</h2>
+        <div id="timerDisplay" class="text-4xl font-extrabold text-[#8b72be] text-center my-2.5 tracking-wider">25:00</div>
+        <div class="flex justify-center gap-2">
+          <button type="button" id="timerToggle" onclick="startTimer()" class="rounded-2xl bg-[#8b72be] hover:bg-[#6d53a5] text-white font-extrabold px-6 py-2 text-sm transition">ابدئي</button>
+          <button type="button" onclick="resetTimer()" class="rounded-2xl bg-[#e9e2f5] text-[#6d53a5] font-extrabold px-5 py-2 text-sm hover:bg-[#dcd1f0] transition">إعادة</button>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+        <h2 class="text-base font-extrabold text-[#6d53a5] mb-2.5">🎭 مقياس المزاج</h2>
+        <div class="flex flex-wrap gap-2 mb-2.5">
+          <button type="button" onclick="setMood('متوترة')" class="rounded-xl border border-[#e5ddf4] bg-white hover:bg-[#faf7fe] px-3 py-1.5 text-xs font-extrabold text-[#2b2733]">😰 متوترة</button>
+          <button type="button" onclick="setMood('مرهقة')" class="rounded-xl border border-[#e5ddf4] bg-white hover:bg-[#faf7fe] px-3 py-1.5 text-xs font-extrabold text-[#2b2733]">😴 مرهقة</button>
+          <button type="button" onclick="setMood('جاهزة')" class="rounded-xl border border-[#e5ddf4] bg-white hover:bg-[#faf7fe] px-3 py-1.5 text-xs font-extrabold text-[#2b2733]">⚡ جاهزة</button>
+        </div>
+        <div id="moodBox" class="rounded-2xl bg-[#fcfafe] border border-[#efe9de] p-3 text-sm text-[#6c6678] min-h-[60px] leading-relaxed">
+          اختاري حالتك دلوقتي وخدي نصيحة سريعة.
+        </div>
+      </div>
+    </section>
+
+    <!-- 10) Accordion 2027 Goals -->
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de]" style="box-shadow: var(--shadow);">
+      <h2 class="text-base font-extrabold text-[#6d53a5] mb-2.5">📌 محاور 2027 (اضغطي لفتح كل محور)</h2>
+      <div class="flex flex-col gap-2">
+        <div class="acc-item rounded-2xl border border-[#efe9de] overflow-hidden">
+          <button type="button" onclick="toggleAcc(this)" class="w-full flex items-center justify-between bg-[#fcfafe] px-4 py-3 text-right text-sm font-extrabold text-[#6d53a5]">
+            <span>1. التفوق الدراسي بذكاء</span>
+            <span class="acc-icon text-lg">+</span>
+          </button>
+          <div class="acc-body px-4 py-3 text-sm text-[#6c6678] bg-white leading-relaxed">
+            خرائط سريعة وأسئلة قديمة بدل إعادة قراءة طويلة.
+          </div>
+        </div>
+        <div class="acc-item rounded-2xl border border-[#efe9de] overflow-hidden">
+          <button type="button" onclick="toggleAcc(this)" class="w-full flex items-center justify-between bg-[#fcfafe] px-4 py-3 text-right text-sm font-extrabold text-[#6d53a5]">
+            <span>2. التوازن النفسي</span>
+            <span class="acc-icon text-lg">+</span>
+          </button>
+          <div class="acc-body px-4 py-3 text-sm text-[#6c6678] bg-white leading-relaxed">
+            قفل الشاشات بدري واحتفال صغير بكل فصل يخلص.
+          </div>
+        </div>
+        <div class="acc-item rounded-2xl border border-[#efe9de] overflow-hidden">
+          <button type="button" onclick="toggleAcc(this)" class="w-full flex items-center justify-between bg-[#fcfafe] px-4 py-3 text-right text-sm font-extrabold text-[#6d53a5]">
+            <span>3. بناء عادة جديدة</span>
+            <span class="acc-icon text-lg">+</span>
+          </button>
+          <div class="acc-body px-4 py-3 text-sm text-[#6c6678] bg-white leading-relaxed">
+            عادة خفيفة بعد الامتحانات بدون ضغط.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11) Persistent 'Done Studying' Daily Counter -->
+    <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-[#efe9de] text-center" style="box-shadow: var(--shadow);">
+      <button type="button" onclick="markDone()" class="w-full rounded-2xl bg-[#8b72be] hover:bg-[#6d53a5] text-white font-extrabold py-3.5 text-sm sm:text-base transition active:scale-[0.99]">
+        🎉 أنجزت مذاكرة النهاردة (<span id="doneCount">0</span>)
+      </button>
+    </section>
+  </main>
+
+  <!-- 12) Floating Bottom Weather & Audio Switcher -->
+  <nav aria-label="تغيير الخلفية والصوت" class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 rounded-full bg-white/95 border border-[#efe9de] px-2 py-1.5 max-w-[96vw] overflow-x-auto" style="backdrop-filter: blur(10px); box-shadow: 0 12px 28px rgba(43, 39, 51, 0.14);">
+    <button type="button" data-mode="snow" onclick="setWeather('snow', this)" class="w-btn active rounded-full px-3 py-1.5 text-xs font-extrabold transition shrink-0">❄️ شتا</button>
+    <button type="button" data-mode="rain" onclick="setWeather('rain', this)" class="w-btn rounded-full px-3 py-1.5 text-xs font-extrabold text-[#2b2733] transition shrink-0">🌧️ مطر</button>
+    <button type="button" data-mode="stars" onclick="setWeather('stars', this)" class="w-btn rounded-full px-3 py-1.5 text-xs font-extrabold text-[#2b2733] transition shrink-0">🎁 نجوم وهدايا</button>
+    <button type="button" data-mode="off" onclick="setWeather('off', this)" class="w-btn rounded-full px-3 py-1.5 text-xs font-extrabold text-[#6c6678] transition shrink-0">إيقاف</button>
+    <span class="w-px h-5 bg-[#e6def5] mx-0.5 shrink-0" aria-hidden="true"></span>
+    <button type="button" id="muteBtn" onclick="toggleMute()" class="rounded-full bg-[#e9e2f5] hover:bg-[#dcd1f0] text-[#6d53a5] px-3 py-1.5 text-xs font-extrabold transition shrink-0">
+      🔊 الصوت
+    </button>
+  </nav>
+
+  <!-- Modal Box -->
+  <div id="modal" onclick="closeModal()" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(34, 28, 48, 0.48);">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-3xl bg-white p-6 text-center" style="box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);">
+      <h3 id="modalTitle" class="text-lg font-extrabold text-[#6d53a5] mb-2"></h3>
+      <p id="modalText" class="text-sm text-[#6c6678] leading-relaxed mb-5"></p>
+      <button type="button" onclick="closeModal()" class="rounded-2xl bg-[#8b72be] hover:bg-[#6d53a5] text-white font-extrabold px-7 py-2.5 text-sm transition">
+        تمام 🤍
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // 1) Password Unlock (default: 2027)
+    function unlock() {
+      const val = $('passInput').value.trim();
+      const err = $('errorMsg');
+      const box = $('envelopeBox');
+      if (val === '2027') {
+        $('lockScreen').classList.add('hidden');
+        $('app').classList.remove('hidden');
+        $('app').classList.add('flex');
+        initScratch();
+        startSoundscape(weatherMode);
+      } else {
+        err.textContent = 'كلمة السر غير صحيحة — جرّبي 2027';
+        box.classList.remove('shake');
+        void box.offsetWidth;
+        box.classList.add('shake');
+      }
+    }
+    $('passInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlock();
+    });
+
+    // 2) Live Countdown to 2027
+    function updateCountdown() {
+      const target = new Date('2027-01-01T00:00:00').getTime();
+      const diff = Math.max(0, target - Date.now());
+      $('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      $('cdHours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      $('cdMins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      $('cdSecs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Modal Controls
+    function openModal(title, text) {
+      $('modalTitle').textContent = title;
+      $('modalText').textContent = text;
+      $('modal').classList.remove('hidden');
+      $('modal').classList.add('flex');
+    }
+    function closeModal() {
+      $('modal').classList.add('hidden');
+      $('modal').classList.remove('flex');
+    }
+
+    // 5) Gold Scratch Card
+    let scratchReady = false;
+    function initScratch() {
+      if (scratchReady) return;
+      scratchReady = true;
+      resetScratch();
+      const c = $('scratchCanvas');
+      const ctx = c.getContext('2d');
+      let drawing = false;
+      const pos = (e) => {
+        const r = c.getBoundingClientRect();
+        const t = e.touches && e.touches[0] ? e.touches[0] : e;
+        return { x: t.clientX - r.left, y: t.clientY - r.top };
+      };
+      const scratch = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      c.addEventListener('pointerdown', () => { drawing = true; });
+      window.addEventListener('pointerup', () => { drawing = false; });
+      c.addEventListener('pointermove', scratch);
+      c.addEventListener('touchstart', () => { drawing = true; }, { passive: false });
+      c.addEventListener('touchmove', scratch, { passive: false });
+    }
+    function resetScratch() {
+      const c = $('scratchCanvas');
+      const r = c.getBoundingClientRect();
+      c.width = Math.max(240, Math.round(r.width || 360));
+      c.height = Math.max(100, Math.round(r.height || 116));
+      const ctx = c.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+      const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, '#8b72be');
+      g.addColorStop(1, '#d4af37');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 15px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('اخربشي هنا لفتح دعاء 2027 ✦', c.width / 2, c.height / 2);
+    }
+
+    // 6) Real Rotating 6-Slice Spin Wheel
+    const wheelSlices = [
+      { label: 'ثقة', color: '#8b72be', textColor: '#ffffff', msg: 'خطوة واحدة دلوقتي تكفي.' },
+      { label: '2027', color: '#d4af37', textColor: '#ffffff', msg: '2027 فيها خير كتير ليكي يا غيداء.' },
+      { label: 'راحة', color: '#a58fd4', textColor: '#ffffff', msg: 'نفس عميق، رشفة مية، وكمّلي.' },
+      { label: 'تركيز', color: '#c8a646', textColor: '#ffffff', msg: 'الهدوء في المراجعة أسرع من العجلة.' },
+      { label: 'فخر', color: '#755ca8', textColor: '#ffffff', msg: 'ولا تعب بيروح هدر.' },
+      { label: 'نجاح', color: '#dfc05b', textColor: '#2b2733', msg: 'التوفيق مرافقك في كل سطر.' }
+    ];
+    let currentWheelDeg = 0;
+    let isSpinning = false;
+
+    function drawWheel() {
+      const canvas = $('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx - 4;
+      const sliceAngle = (Math.PI * 2) / wheelSlices.length;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      wheelSlices.forEach((slice, i) => {
+        const start = i * sliceAngle - Math.PI / 2;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = slice.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = slice.textColor;
+        ctx.font = '800 20px Cairo, sans-serif';
+        ctx.fillText(slice.label, radius - 22, 7);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#d4af37';
+      ctx.stroke();
+      ctx.fillStyle = '#6d53a5';
+      ctx.font = '800 16px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦', cx, cy + 1);
+    }
+    drawWheel();
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      const btn = $('spinBtn');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      const count = wheelSlices.length;
+      const sliceDeg = 360 / count;
+      const chosenIndex = Math.floor(Math.random() * count);
+      const targetCenterInWheel = chosenIndex * sliceDeg + sliceDeg / 2;
+      const desiredMod = (360 - targetCenterInWheel + 360) % 360;
+      const currentMod = ((currentWheelDeg % 360) + 360) % 360;
+      const deltaMod = (desiredMod - currentMod + 360) % 360;
+      currentWheelDeg += 5 * 360 + deltaMod;
+
+      $('wheelCanvas').style.transform = `rotate(${currentWheelDeg}deg)`;
+
+      setTimeout(() => {
+        const landed = wheelSlices[chosenIndex];
+        $('wheelResult').textContent = `${landed.label}: ${landed.msg}`;
+        openModal(`عجلة التشجيع — ${landed.label} 🎡`, landed.msg);
+        isSpinning = false;
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }, 4250);
+    }
+
+    // 7) Blooming Wish Garden
+    function bloom(btn, msg) {
+      btn.classList.add('bloomed');
+      openModal('أمنية متفتحة 🌸', msg);
+    }
+
+    // 10) Accordion
+    function toggleAcc(head) {
+      head.parentElement.classList.toggle('open');
+    }
+
+    // 9) Mood Selector
+    const moodAdvice = {
+      'متوترة': 'اقفلي الكتاب دقيقتين: شهيق 4 ثواني، زفير 6 ثواني.',
+      'مرهقة': 'مشروب دافئ أو غفوة 15 دقيقة وترجعي صاحية.',
+      'جاهزة': '25 دقيقة في أصعب جزئية والباقي أسهل.'
+    };
+    function setMood(m) {
+      $('moodBox').textContent = moodAdvice[m] || '';
+    }
+
+    // 8) Pomodoro 25:00 Timer
+    let secLeft = 25 * 60;
+    let timerInterval = null;
+    function renderTimer() {
+      $('timerDisplay').textContent = `${String(Math.floor(secLeft / 60)).padStart(2, '0')}:${String(secLeft % 60).padStart(2, '0')}`;
+    }
+    function startTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        $('timerToggle').textContent = 'كملي';
+        return;
+      }
+      $('timerToggle').textContent = 'إيقاف';
+      timerInterval = setInterval(() => {
+        if (secLeft > 0) {
+          secLeft -= 1;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          $('timerToggle').textContent = 'ابدئي';
+          openModal('انتهت الجلسة ✨', 'عاش! خدي راحة 5 دقايق.');
+        }
+      }, 1000);
+    }
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      secLeft = 25 * 60;
+      renderTimer();
+      $('timerToggle').textContent = 'ابدئي';
+    }
+
+    // 11) Persistent 'Done Studying' Daily Counter (localStorage)
+    const STORAGE_KEY = 'ghidaa_2027_done_count';
+    let doneCount = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    $('doneCount').textContent = doneCount;
+    function markDone() {
+      doneCount += 1;
+      localStorage.setItem(STORAGE_KEY, String(doneCount));
+      $('doneCount').textContent = doneCount;
+      openModal('إنجاز جديد 🎉', `أيام إنجازك: ${doneCount}. كمّلي.`);
+    }
+
+    // 12) Contextual Web Audio API Soundscapes
+    let audioCtx = null;
+    let noiseSource = null;
+    let chimeTimer = null;
+    let isMuted = false;
+
+    function ensureAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+
+    function stopSoundscape() {
+      if (noiseSource) {
+        try { noiseSource.stop(); } catch (_) {}
+        try { noiseSource.disconnect(); } catch (_) {}
+        noiseSource = null;
+      }
+      if (chimeTimer) {
+        clearInterval(chimeTimer);
+        chimeTimer = null;
+      }
+    }
+
+    function playTone(freq, duration = 0.8, gainVal = 0.035) {
+      if (isMuted || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration + 0.05);
+    }
+
+    function startSoundscape(mode) {
+      stopSoundscape();
+      if (mode === 'off' || isMuted) return;
+      try {
+        ensureAudio();
+        if (mode === 'rain' || mode === 'snow') {
+          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = mode === 'rain' ? 'bandpass' : 'lowpass';
+          filter.frequency.value = mode === 'rain' ? 1150 : 340;
+          const gain = audioCtx.createGain();
+          gain.gain.value = mode === 'rain' ? 0.05 : 0.035;
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          src.start();
+          noiseSource = src;
+
+          if (mode === 'snow') {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            chimeTimer = setInterval(() => {
+              playTone(notes[Math.floor(Math.random() * notes.length)], 1.3, 0.015);
+            }, 2800);
+          }
+        } else if (mode === 'stars') {
+          const notes = [587.33, 783.99, 987.77, 1174.66, 1318.51];
+          let step = 0;
+          chimeTimer = setInterval(() => {
+            playTone(notes[step % notes.length], 0.9, 0.028);
+            step += 1;
+          }, 850);
+        }
+      } catch (_) {}
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      $('muteBtn').textContent = isMuted ? '🔇 صامت' : '🔊 الصوت';
+      if (isMuted) stopSoundscape();
+      else startSoundscape(weatherMode);
+    }
+
+    // Interactive HTML5 Canvas Background
+    const bgCanvas = $('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let weatherMode = 'snow';
+    let drops = [];
+    const pointer = { x: -9999, y: -9999 };
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    }, { passive: true });
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    function seedDrops() {
+      drops = Array.from({ length: 65 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: 2 + Math.random() * 3.5,
+        v: 1 + Math.random() * 2.2
+      }));
+    }
+    seedDrops();
+
+    function setWeather(mode, btn) {
+      weatherMode = mode;
+      document.querySelectorAll('.w-btn[data-mode]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      startSoundscape(mode);
+    }
+
+    function loopBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      if (weatherMode !== 'off') {
+        for (const d of drops) {
+          const dx = d.x - pointer.x;
+          const dy = d.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 90 && weatherMode !== 'rain') {
+            d.x += (dx / (dist || 1)) * 2.2;
+          }
+
+          if (weatherMode === 'rain') {
+            bgCtx.strokeStyle = 'rgba(139, 114, 190, 0.34)';
+            bgCtx.lineWidth = 1.2;
+            bgCtx.beginPath();
+            bgCtx.moveTo(d.x, d.y);
+            bgCtx.lineTo(d.x - 2, d.y + 13);
+            bgCtx.stroke();
+            d.y += d.v * 3.9;
+            d.x -= 0.7;
+          } else if (weatherMode === 'snow') {
+            bgCtx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            bgCtx.beginPath();
+            bgCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            bgCtx.fill();
+            d.y += d.v * 0.72;
+            d.x += Math.sin(d.y * 0.02) * 0.5;
+          } else {
+            bgCtx.font = `${Math.round(d.r * 4.5)}px sans-serif`;
+            bgCtx.fillText(d.r > 3.6 ? '🎁' : '✦', d.x, d.y);
+            d.y -= d.v * 0.35;
+          }
+
+          if (d.y > bgCanvas.height + 24) { d.y = -18; d.x = Math.random() * bgCanvas.width; }
+          if (d.y < -24) { d.y = bgCanvas.height + 18; d.x = Math.random() * bgCanvas.width; }
+        }
+      }
+      requestAnimationFrame(loopBg);
+    }
+    loopBg();
+  </script>
+</body>
+</html>
